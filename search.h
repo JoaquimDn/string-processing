@@ -11,6 +11,9 @@ struct Algorithm {
     SearchFunction run;
 };
 
+// Контракт для всех трёх алгоритмов: возвращаются позиции всех вхождений
+// (в том числе перекрывающихся) по возрастанию; пустой образец или образец
+// длиннее текста дают пустой результат. Результаты трёх функций совпадают.
 Positions naive_search(const std::string& text, const std::string& pattern);
 
 std::vector<std::size_t> prefix_function(const std::string& pattern);
