@@ -37,6 +37,10 @@ void test_selection() {
     assert((g.letters == Words{"cab", "anna", "bob"}));
     assert((g.digits == Words{"77"}));
     assert((g.mixed == Words{"a1"}));
+
+    // Регистр латиницы не влияет на порядок, равные слова сохраняют порядок ввода.
+    assert(compare_words("Apple", "apple") == 0);
+    assert((sort_words({"Banana", "apple", "Apple"}) == Words{"apple", "Apple", "Banana"}));
 }
 
 void test_transform() {
@@ -45,6 +49,15 @@ void test_transform() {
     assert((digits_to_letters({"a19", "0"}) == Words{"aai", "0"}));
     assert((move_digits_to_end({"a1b2c"}) == Words{"abc12"}));
     assert((columns({"a", "bb", "ccc"}) == Words{"  a   bb", "ccc"}));
+}
+
+void test_chars() {
+    assert(substring("abcdef", 2, 4) == "cd");
+    assert(substring("abc", 1, 100) == "bc");
+    assert(substring("abc", 5, 7).empty());
+    assert(substring("abc", 2, 1).empty());
+    assert(max_length({"ab", "мс"}) == 2);
+    assert(display_width("мс") == 2);
 }
 
 void test_search_examples() {
@@ -57,6 +70,7 @@ void test_search_examples() {
         assert(f("abc", "").empty());
     }
     assert((prefix_function("abab") == std::vector<std::size_t>{0, 0, 1, 2}));
+    assert(prefix_function("").empty());
     assert((prefix_function("aabaaab") == std::vector<std::size_t>{0, 1, 0, 1, 2, 2, 3}));
 }
 
@@ -67,6 +81,22 @@ std::string random_string(std::mt19937& rng, int min_len, int max_len) {
     int n = length(rng);
     for (int i = 0; i < n; ++i) s += static_cast<char>('a' + letter(rng));
     return s;
+}
+
+// Контракт из search.h: на граничных случаях все три алгоритма совпадают.
+void test_search_contract() {
+    const std::string cases[][2] = {
+        {"abc", ""}, {"", ""}, {"", "a"}, {"ab", "abc"},
+        {"aaaaa", "aaa"}, {"abababab", "abab"}, {"abc", "abc"},
+    };
+    const Positions expected[] = {{}, {}, {}, {}, {0, 1, 2}, {0, 2, 4}, {0}};
+    for (std::size_t k = 0; k < 7; ++k) {
+        const std::string& text = cases[k][0];
+        const std::string& pattern = cases[k][1];
+        assert(naive_search(text, pattern) == expected[k]);
+        assert(kmp_search(text, pattern) == expected[k]);
+        assert(boyer_moore_search(text, pattern) == expected[k]);
+    }
 }
 
 void test_search_random() {
@@ -89,11 +119,13 @@ void test_levenshtein() {
 }  // namespace
 
 int main() {
+    test_chars();
     test_split();
     test_editing();
     test_selection();
     test_transform();
     test_search_examples();
+    test_search_contract();
     test_search_random();
     test_levenshtein();
     std::cout << "Все тесты пройдены.\n";
