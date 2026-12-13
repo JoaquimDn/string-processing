@@ -27,6 +27,7 @@ char to_upper(char c) { return is_lower(c) ? static_cast<char>(c - 32) : c; }
 char to_lower(char c) { return is_upper(c) ? static_cast<char>(c + 32) : c; }
 
 std::string substring(const std::string& s, std::size_t start, std::size_t end) {
+    if (end > s.size()) end = s.size();
     std::string result;
     for (std::size_t i = start; i < end; ++i) result += s[i];
     return result;
@@ -56,7 +57,8 @@ std::string pad_right(const std::string& s, std::size_t width) {
 std::size_t max_length(const Words& words) {
     std::size_t best = 0;
     for (std::size_t i = 0; i < words.size(); ++i) {
-        if (words[i].size() > best) best = words[i].size();
+        std::size_t width = display_width(words[i]);
+        if (width > best) best = width;
     }
     return best;
 }
