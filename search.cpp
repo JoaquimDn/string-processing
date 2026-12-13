@@ -32,7 +32,7 @@ std::vector<std::size_t> prefix_function(const std::string& pattern) {
 Positions kmp_search(const std::string& text, const std::string& pattern) {
     Positions positions;
     const std::size_t m = pattern.size();
-    if (m == 0) return positions;
+    if (m == 0 || m > text.size()) return positions;
     std::vector<std::size_t> pi = prefix_function(pattern);
     std::size_t k = 0;
     for (std::size_t i = 0; i < text.size(); ++i) {
