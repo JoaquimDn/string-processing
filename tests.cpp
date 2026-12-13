@@ -56,6 +56,8 @@ void test_search_examples() {
         assert(f("ab", "abc").empty());
         assert(f("abc", "").empty());
     }
+    assert((prefix_function("abab") == std::vector<std::size_t>{0, 0, 1, 2}));
+    assert((prefix_function("aabaaab") == std::vector<std::size_t>{0, 1, 0, 1, 2, 2, 3}));
 }
 
 std::string random_string(std::mt19937& rng, int min_len, int max_len) {
@@ -70,8 +72,8 @@ std::string random_string(std::mt19937& rng, int min_len, int max_len) {
 void test_search_random() {
     std::mt19937 rng(1);
     for (int t = 0; t < 5000; ++t) {
-        std::string text = random_string(rng, 0, 40);
-        std::string pattern = random_string(rng, 1, 5);
+        std::string text = random_string(rng, 0, 60);
+        std::string pattern = random_string(rng, 1, 8);
         Positions expected = naive_search(text, pattern);
         assert(kmp_search(text, pattern) == expected);
         assert(boyer_moore_search(text, pattern) == expected);
