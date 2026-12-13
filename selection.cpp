@@ -1,6 +1,8 @@
 #include "selection.h"
 
 // < 0, если a идёт раньше b; 0, если равны; > 0, если позже.
+// Регистр не учитывается только для латиницы (to_lower меняет лишь A–Z):
+// остальные байты, в том числе кириллица в UTF-8, сравниваются как есть.
 int compare_words(const std::string& a, const std::string& b) {
     std::size_t n = a.size() < b.size() ? a.size() : b.size();
     for (std::size_t i = 0; i < n; ++i) {
